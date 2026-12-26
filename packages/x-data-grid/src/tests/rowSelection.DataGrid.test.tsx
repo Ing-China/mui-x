@@ -1040,6 +1040,19 @@ describe('<DataGrid /> - Row selection', () => {
       expect(getSelectedRowIds()).to.deep.equal([0, 2, 3]);
     });
 
+    // Context: https://github.com/mui/mui-x/issues/18426
+    it('should not count the filtered out rows of an `exclude` model in the selected row count', async () => {
+      const { user, setProps } = render(<TestDataGridSelection checkboxSelection />);
+
+      await user.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+      await user.click(getCell(0, 0).querySelector('input')!);
+      expect(grid('selectedRowCount')?.textContent).to.equal('3 rows selected');
+
+      setProps({ filterModel: { items: [], quickFilterValues: ['1'] } });
+      expect(getSelectedRowIds()).to.deep.equal([1]);
+      expect(grid('selectedRowCount')?.textContent).to.equal('1 row selected');
+    });
+
     it('should keep the id of a missing row in an `exclude` model with paginationMode="server"', () => {
       const data = getBasicGridData(4, 2);
       const onRowSelectionModelChange = vi.fn();
